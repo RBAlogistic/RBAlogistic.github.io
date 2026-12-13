@@ -78,6 +78,12 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
 .bar{display:grid;grid-template-columns:130px 1fr 110px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 .bar i{display:block;height:8px;border-radius:4px;background:var(--out)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}
+.ava{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;background:var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:600;color:var(--mute)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs span{position:relative}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:6px;display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--out);color:#fff;line-height:1;padding:0}
+.lf{width:84px;height:84px;object-fit:cover;border-radius:6px;margin:6px 6px 0 0;cursor:pointer}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.sum b{font-size:17px}.bar{grid-template-columns:100px 1fr 90px}}
 </style>
 </head>
@@ -111,6 +117,7 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
     <button class="go" id="sTambah" type="button">+ Staff baru</button>
     <input id="sCari" placeholder="Cari nama atau jabatan..." aria-label="Cari staff">
     <select id="sFs" aria-label="Filter staff"><option value="">Aktif</option><option value="nonaktif">Nonaktif</option><option value="dihapus">Dihapus</option></select>
+    <button class="sec" id="sRekap" type="button">Unduh rekap</button>
   </div>
   <div id="sList" aria-live="polite"></div>
 </section>
@@ -122,6 +129,7 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
     <button class="go" id="pTambah" type="button">+ Jadwal baru</button>
     <input id="pCari" placeholder="Cari tujuan, barang, sopir..." aria-label="Cari">
     <select id="pFs" aria-label="Filter status"><option value="">Semua aktif</option></select>
+    <button class="sec" id="pRekap" type="button">Unduh rekap</button>
   </div>
   <div id="pList" aria-live="polite"></div>
 </section>
@@ -139,7 +147,7 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
   <div id="kApp" hidden>
     <div class="tb" style="justify-content:space-between;align-items:end">
       <p class="m" style="margin:0">Masuk sebagai <b id="kWho"></b></p>
-      <div style="display:flex;gap:10px;align-items:end"><div><label for="kBln" style="margin-top:0">Periode</label><input type="month" id="kBln"></div><button class="sec" id="kKeluar" type="button">Keluar</button></div>
+      <div style="display:flex;gap:10px;align-items:end"><div><label for="kBln" style="margin-top:0">Periode</label><input type="month" id="kBln"></div><button class="sec" id="kRekap" type="button">Unduh rekap</button><button class="sec" id="kKeluar" type="button">Keluar</button></div>
     </div>
     <div id="kMig" class="box" hidden><b id="kMigt"></b> Pindahkan ke database supaya tidak hilang dan bisa dilihat admin lain.<br><button class="go" style="width:auto;margin:8px 0 0;padding:9px 14px" id="kMigb" type="button">Pindahkan ke database</button><div class="e" id="kMige" role="alert"></div></div>
     <div class="sum" aria-live="polite">
@@ -189,6 +197,8 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
   <label for="stJab">Jabatan</label><input id="stJab" list="dlJab" maxlength="40" placeholder="Sopir, Kernet, Admin, Gudang...">
   <datalist id="dlJab"><option>Sopir</option><option>Kernet</option><option>Admin</option><option>Gudang</option><option>Manajer</option></datalist>
   <label for="stTel">No. telepon</label><input id="stTel" type="tel" maxlength="30">
+  <label for="stFile">Foto</label>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img id="stImg" class="ava" alt="Foto staff" hidden><input id="stFile" type="file" accept="image/*" style="flex:1;min-width:150px"><button class="sec" id="stFotoDel" type="button" hidden>Hapus foto</button></div>
   <label for="stCat">Catatan</label><input id="stCat" maxlength="200">
   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="stAktif" checked> Masih aktif bekerja</label>
   <div class="e" id="stErr" role="alert"></div>
@@ -203,6 +213,7 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
   <label for="fres">No. surat jalan</label><input id="fres" maxlength="60">
   <label for="fsop">Sopir</label><input id="fsop" list="dlSopir" maxlength="60"><datalist id="dlSopir"></datalist>
   <label for="farm">Armada (plat atau nama)</label><input id="farm" maxlength="60">
+  <label for="fFile">Foto (opsional, maks 3)</label><input id="fFile" type="file" accept="image/*" multiple><div class="thumbs" id="fThumbs"></div>
   <div class="e" id="ferr" role="alert"></div>
   <div class="row"><button class="sec" id="fbatal" type="button">Batal</button><button class="go" style="margin:0" id="fsave" type="button">Simpan</button></div>
 </dialog>
@@ -210,6 +221,7 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
 <dialog id="dDet">
   <div id="dinfo"></div>
   <label for="dcat">Catatan (wajib bila Tertunda)</label><input id="dcat" maxlength="200">
+  <label for="dFile">Foto (opsional, maks 3)</label><input id="dFile" type="file" accept="image/*" multiple><div class="thumbs" id="dThumbs"></div>
   <div class="chips" id="dstat"></div>
   <div class="e" id="derr" role="alert"></div>
   <div class="row" id="dbtn"></div>
@@ -217,6 +229,16 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
   <div id="dlog"></div>
   <div class="row"><button class="sec" id="dtutup" type="button">Tutup</button></div>
 </dialog>
+
+<dialog id="dRekap">
+  <h2 id="rkJudul">Unduh rekap</h2>
+  <p class="m" style="margin-bottom:0">Hasilnya file Excel (.xlsx) yang tersimpan di folder Download.</p>
+  <div id="rkTgl"><label for="rkDari">Dari tanggal</label><input id="rkDari" type="date"><label for="rkSampai">Sampai tanggal</label><input id="rkSampai" type="date"></div>
+  <div class="e" id="rkErr" role="alert"></div>
+  <div class="row"><button class="sec" id="rkBatal" type="button">Batal</button><button class="go" style="margin:0" id="rkGo" type="button">Unduh</button></div>
+</dialog>
+
+<dialog id="dFoto"><img id="fotoBesar" alt="Foto" style="width:100%;border-radius:6px"><div class="row"><button class="sec" id="fotoTutup" type="button">Tutup</button></div></dialog>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -233,6 +255,17 @@ const tgl=s=>{const p=(s||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const rp=n=>"Rp "+new Intl.NumberFormat("id-ID").format(Math.round(n));
 const DBERR=e=>'<p class="empty">Tidak bisa membuka data ('+esc(e.code)+'). Pastikan aturan database sudah dipasang.</p>';
+
+function kecil(file,max,q){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};
+  img.onerror=()=>{URL.revokeObjectURL(u);no(new Error("gambar"))};img.src=u})}
+function foto(inp,box,arr){
+  const draw=()=>{$(box).innerHTML=arr.map((s,i)=>'<span><img src="'+s+'" alt="Foto"><button type="button" data-i="'+i+'" aria-label="Hapus foto">×</button></span>').join("")};
+  $(inp).onchange=async()=>{for(const f of [...$(inp).files]){if(arr.length>=3)break;try{arr.push(await kecil(f,900,.6))}catch(e){}}$(inp).value="";draw()};
+  $(box).onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!==undefined){arr.splice(+i,1);draw()}};
+  return draw;
+}
+const fFoto=[],dFoto=[],drawF=foto("fFile","fThumbs",fFoto),drawD=foto("dFile","dThumbs",dFoto);
 
 /* ---------- menu pita ---------- */
 const V=["beranda","staff","pengiriman","keuangan"];
@@ -282,18 +315,21 @@ function drawHome(){
 }
 
 /* ---------- data staff ---------- */
-let stId=null,stArm=false;
+let stId=null,stArm=false,stFotoData="";
+function showStFoto(){const i=$("stImg");i.hidden=!stFotoData;if(stFotoData)i.src=stFotoData;$("stFotoDel").hidden=!stFotoData}
+$("stFile").onchange=async()=>{const f=$("stFile").files[0];if(!f)return;try{stFotoData=await kecil(f,240,.7);showStFoto();$("stErr").textContent=""}catch(e){$("stErr").textContent="Foto tidak bisa dibaca."}$("stFile").value=""};
+$("stFotoDel").onclick=()=>{stFotoData="";showStFoto()};
 function drawStaff(){
   const q=$("sCari").value.trim().toLowerCase(),f=$("sFs").value;
   const l=staff.filter(x=>f==="dihapus"?x.dihapus:!x.dihapus&&(f==="nonaktif"?x.aktif===false:x.aktif!==false))
     .filter(x=>!q||((x.nama||"")+" "+(x.jabatan||"")).toLowerCase().includes(q))
     .sort((a,b)=>(a.nama||"").localeCompare(b.nama||""));
-  $("sList").innerHTML=l.length?l.map(x=>`<button class="card" style="--c:${x.aktif===false?"var(--s0)":"var(--s3)"}" data-id="${x.id}"><div class="r"><b>${esc(x.nama)}</b><span class="badge">${esc(x.jabatan||"")}</span></div><div class="sub">${esc(x.telepon||"Telepon belum diisi")}${x.catatan?" · "+esc(x.catatan):""}</div><div class="sub">Terakhir: ${esc(x.updatedBy&&x.updatedBy.nama)} · ${fmt(x.updatedAt)}</div></button>`).join(""):'<p class="empty">Belum ada data di sini. Tekan "+ Staff baru" untuk menambah.</p>';
+  $("sList").innerHTML=l.length?l.map(x=>`<button class="card" style="--c:${x.aktif===false?"var(--s0)":"var(--s3)"}" data-id="${x.id}"><div style="display:flex;gap:12px;align-items:center">${x.foto?`<img class="ava" src="${x.foto}" alt="">`:`<span class="ava">${esc((x.nama||"?").charAt(0).toUpperCase())}</span>`}<div style="flex:1;min-width:0"><div class="r"><b>${esc(x.nama)}</b><span class="badge">${esc(x.jabatan||"")}</span></div><div class="sub">${esc(x.telepon||"Telepon belum diisi")}${x.catatan?" · "+esc(x.catatan):""}</div><div class="sub">Terakhir: ${esc(x.updatedBy&&x.updatedBy.nama)} · ${fmt(x.updatedAt)}</div></div></div></button>`).join(""):'<p class="empty">Belum ada data di sini. Tekan "+ Staff baru" untuk menambah.</p>';
 }
 $("sCari").oninput=$("sFs").onchange=drawStaff;
 function openStaff(x){
   stId=x?x.id:null;stArm=false;$("stErr").textContent="";$("stTitle").textContent=x?"Ubah data staff":"Staff baru";
-  $("stNama").value=x?x.nama:"";$("stJab").value=x?x.jabatan||"":"";$("stTel").value=x?x.telepon||"":"";$("stCat").value=x?x.catatan||"":"";$("stAktif").checked=x?x.aktif!==false:true;
+  stFotoData=x&&x.foto?x.foto:"";showStFoto();$("stNama").value=x?x.nama:"";$("stJab").value=x?x.jabatan||"":"";$("stTel").value=x?x.telepon||"":"";$("stCat").value=x?x.catatan||"":"";$("stAktif").checked=x?x.aktif!==false:true;
   $("stDel").hidden=!x;$("stDel").textContent=x&&x.dihapus?"Pulihkan":"Hapus";$("stDel").className="sec";
   $("dStaff").showModal();
 }
@@ -301,7 +337,7 @@ $("sTambah").onclick=()=>needName(()=>openStaff(null));
 $("sList").onclick=e=>{const b=e.target.closest(".card");if(b)openStaff(staff.find(x=>x.id===b.dataset.id))};
 $("stBatal").onclick=()=>$("dStaff").close();
 $("stSave").onclick=()=>needName(async()=>{
-  const v={nama:$("stNama").value.trim(),jabatan:$("stJab").value.trim(),telepon:$("stTel").value.trim(),catatan:$("stCat").value.trim(),aktif:$("stAktif").checked};
+  const v={nama:$("stNama").value.trim(),jabatan:$("stJab").value.trim(),telepon:$("stTel").value.trim(),catatan:$("stCat").value.trim(),aktif:$("stAktif").checked,foto:stFotoData};
   if(!v.nama){$("stErr").textContent="Isi nama staff.";return}
   const t=serverTimestamp();
   try{
@@ -328,11 +364,11 @@ function drawShip(){
 }
 $("pCari").oninput=$("pFs").onchange=drawShip;
 $("pList").onclick=e=>{const b=e.target.closest(".card");if(b)openDet(b.dataset.id)};
-const log=(aksi,status,catatan)=>({nama,aksi,status:status||"",catatan:catatan||"",waktu:serverTimestamp()});
+const log=(aksi,status,catatan,f)=>{const o={nama,aksi,status:status||"",catatan:catatan||"",waktu:serverTimestamp()};if(f&&f.length)o.foto=f;return o};
 
 function openForm(it){
   editId=it?it.id:null;$("ftitle").textContent=it?"Ubah jadwal":"Jadwal baru";$("ferr").textContent="";
-  $("ftgl").value=it?it.tanggal:today();$("ftuj").value=it?it.tujuan:"";$("fbar").value=it?it.barang||"":"";
+  fFoto.length=0;drawF();$("ftgl").value=it?it.tanggal:today();$("ftuj").value=it?it.tujuan:"";$("fbar").value=it?it.barang||"":"";
   $("fres").value=it?it.resi||"":"";$("fsop").value=it?it.sopir||"":"";$("farm").value=it?it.armada||"":"";
   $("dForm").showModal();
 }
@@ -342,19 +378,19 @@ $("fsave").onclick=()=>needName(async()=>{
   const v={tanggal:$("ftgl").value,tujuan:$("ftuj").value.trim(),barang:$("fbar").value.trim(),resi:$("fres").value.trim(),sopir:$("fsop").value.trim(),armada:$("farm").value.trim()};
   if(!v.tanggal||!v.tujuan){$("ferr").textContent="Isi tanggal dan tujuan.";return}
   const b=writeBatch(db),t=serverTimestamp();
-  if(editId){const r=doc(db,"pengiriman",editId);b.update(r,{...v,updatedBy:who(),updatedAt:t});b.set(doc(collection(r,"riwayat")),log("diubah"))}
-  else{const r=doc(collection(db,"pengiriman"));b.set(r,{...v,status:"Menunggu",dihapus:false,createdBy:who(),createdAt:t,updatedBy:who(),updatedAt:t});b.set(doc(collection(r,"riwayat")),log("dibuat","Menunggu"))}
+  if(editId){const r=doc(db,"pengiriman",editId);b.update(r,{...v,updatedBy:who(),updatedAt:t});b.set(doc(collection(r,"riwayat")),log("diubah","","",[...fFoto]))}
+  else{const r=doc(collection(db,"pengiriman"));b.set(r,{...v,status:"Menunggu",dihapus:false,createdBy:who(),createdAt:t,updatedBy:who(),updatedAt:t});b.set(doc(collection(r,"riwayat")),log("dibuat","Menunggu","",[...fFoto]))}
   try{await b.commit();$("dForm").close()}catch(e){$("ferr").textContent="Gagal menyimpan: "+e.code}
 });
 
 function openDet(id){
-  cur=id;armed=false;$("dcat").value="";$("derr").textContent="";
+  cur=id;armed=false;$("dcat").value="";$("derr").textContent="";dFoto.length=0;drawD();
   if(unsubH)unsubH();
   unsubH=onSnapshot(query(collection(db,"pengiriman",id,"riwayat"),orderBy("waktu","desc")),s=>{
-    const T={dibuat:"membuat jadwal",diubah:"mengubah data jadwal",dihapus:"menghapus jadwal",dipulihkan:"memulihkan jadwal"};
+    const T={dibuat:"membuat jadwal",diubah:"mengubah data jadwal",dihapus:"menghapus jadwal",dipulihkan:"memulihkan jadwal",foto:"menambahkan foto atau catatan"};
     $("dlog").innerHTML=s.docs.map(d=>{const x=d.data();
       const w=x.aksi==="status"?"mengubah status ke <b>"+esc(x.status)+"</b>":(T[x.aksi]||esc(x.aksi));
-      return `<div class="log"><b>${esc(x.nama)}</b> ${w}${x.catatan?" — "+esc(x.catatan):""}<br><small>${fmt(x.waktu)}</small></div>`}).join("")||'<p class="empty">Belum ada riwayat.</p>';
+      return `<div class="log"><b>${esc(x.nama)}</b> ${w}${x.catatan?" — "+esc(x.catatan):""}${(x.foto||[]).length?"<br>"+x.foto.map(s=>'<img class="lf" src="'+s+'" alt="Foto">').join(""):""}<br><small>${fmt(x.waktu)}</small></div>`}).join("")||'<p class="empty">Belum ada riwayat.</p>';
   });
   renderDet();if(!$("dDet").open)$("dDet").showModal();
 }
@@ -362,7 +398,7 @@ function renderDet(){
   const i=ship.find(x=>x.id===cur);if(!i)return;
   $("dinfo").innerHTML=`<h2>${esc(i.tujuan)}</h2><div class="sub">${tgl(i.tanggal)}${i.barang?" · "+esc(i.barang):""}</div><div class="sub">${i.resi?"No. surat jalan "+esc(i.resi)+" · ":""}${esc(i.sopir||"Sopir belum diisi")}${i.armada?" · "+esc(i.armada):""}</div><div class="sub">Dibuat oleh ${esc(i.createdBy&&i.createdBy.nama)} · ${fmt(i.createdAt)}</div><p><b style="color:${col(i.status)}">${i.dihapus?"DIHAPUS · ":""}${esc(i.status)}</b></p>`;
   $("dstat").innerHTML=i.dihapus?"":S.map(s=>`<button type="button" style="--c:${col(s)}" aria-pressed="${i.status===s}" data-s="${s}">${s}</button>`).join("");
-  $("dbtn").innerHTML=i.dihapus?'<button class="sec" id="bpul" type="button">Pulihkan jadwal</button>':`<button class="sec" id="bedit" type="button">Ubah data</button><button class="sec${armed?" sure":""}" id="bhapus" type="button">${armed?"Yakin hapus?":"Hapus"}</button>`;
+  $("dbtn").innerHTML=i.dihapus?'<button class="sec" id="bpul" type="button">Pulihkan jadwal</button>':`<button class="sec" id="bfoto" type="button">Kirim foto/catatan saja</button><button class="sec" id="bedit" type="button">Ubah data</button><button class="sec${armed?" sure":""}" id="bhapus" type="button">${armed?"Yakin hapus?":"Hapus"}</button>`;
 }
 $("dstat").onclick=e=>{
   const s=e.target.dataset&&e.target.dataset.s;if(!s)return;
@@ -372,12 +408,20 @@ $("dstat").onclick=e=>{
     if(s==="Tertunda"&&!cat){$("derr").textContent="Isi alasan di kolom catatan dulu.";return}
     $("derr").textContent="";
     const r=doc(db,"pengiriman",cur),b=writeBatch(db);
-    b.update(r,{status:s,updatedBy:who(),updatedAt:serverTimestamp()});b.set(doc(collection(r,"riwayat")),log("status",s,cat));
-    try{await b.commit();$("dcat").value=""}catch(x){$("derr").textContent="Gagal mengubah status: "+x.code}
+    b.update(r,{status:s,updatedBy:who(),updatedAt:serverTimestamp()});b.set(doc(collection(r,"riwayat")),log("status",s,cat,[...dFoto]));
+    try{await b.commit();$("dcat").value="";dFoto.length=0;drawD()}catch(x){$("derr").textContent="Gagal mengubah status: "+x.code}
   });
 };
 $("dbtn").onclick=e=>{
   const id=e.target.id,i=ship.find(x=>x.id===cur);if(!i)return;
+  if(id==="bfoto"){needName(async()=>{
+    const cat=$("dcat").value.trim();
+    if(!cat&&!dFoto.length){$("derr").textContent="Pilih foto atau isi catatan dulu.";return}
+    $("derr").textContent="";
+    const r=doc(db,"pengiriman",cur),b=writeBatch(db);
+    b.update(r,{updatedBy:who(),updatedAt:serverTimestamp()});b.set(doc(collection(r,"riwayat")),log("foto",i.status,cat,[...dFoto]));
+    try{await b.commit();$("dcat").value="";dFoto.length=0;drawD()}catch(x){$("derr").textContent="Gagal: "+x.code}
+  });return}
   if(id==="bedit"){needName(()=>{$("dDet").close();openForm(i)});return}
   if(id==="bhapus"&&!armed){armed=true;renderDet();return}
   if(id==="bhapus"||id==="bpul")needName(async()=>{
@@ -387,6 +431,8 @@ $("dbtn").onclick=e=>{
   });
 };
 $("dtutup").onclick=()=>$("dDet").close();
+$("dDet").addEventListener("click",e=>{if(e.target.classList.contains("lf")){$("fotoBesar").src=e.target.src;$("dFoto").showModal()}});
+$("fotoTutup").onclick=()=>$("dFoto").close();
 $("dDet").addEventListener("close",()=>{if(unsubH){unsubH();unsubH=null}cur=null;armed=false});
 
 /* ---------- keuangan (login) ---------- */
@@ -464,6 +510,54 @@ $("kMigb").onclick=async()=>{
     try{localStorage.setItem("rba-migrasi","1")}catch(e){}
     showMig();
   }catch(e){$("kMige").textContent="Gagal memindahkan: "+e.code}
+};
+
+/* ---------- unduh rekap (Excel) ---------- */
+let rk=null;
+const wk=t=>t&&t.toDate?t.toDate().toLocaleString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+const oleh=x=>(x&&x.nama)||"";
+function muatXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("net"));document.head.appendChild(s)})}
+function bukaRekap(j){
+  rk=j;$("rkErr").textContent="";
+  const d=new Date();
+  $("rkDari").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01";$("rkSampai").value=today();
+  $("rkTgl").hidden=j==="staff";
+  $("rkJudul").textContent={staff:"Unduh rekap Data Staff",kirim:"Unduh rekap Jadwal Pengiriman",kas:"Unduh rekap Keuangan"}[j];
+  $("dRekap").showModal();
+}
+$("sRekap").onclick=()=>bukaRekap("staff");$("pRekap").onclick=()=>bukaRekap("kirim");$("kRekap").onclick=()=>bukaRekap("kas");
+$("rkBatal").onclick=()=>$("dRekap").close();
+$("rkGo").onclick=async()=>{
+  const a=$("rkDari").value,z=$("rkSampai").value;
+  if(rk!=="staff"&&(!a||!z||a>z)){$("rkErr").textContent="Pilih rentang tanggal yang benar.";return}
+  const inr=t=>(t.tanggal||"")>=a&&(t.tanggal||"")<=z,asc=(x,y)=>(x.tanggal||"").localeCompare(y.tanggal||"");
+  const sheets=[];let fn;
+  if(rk==="staff"){
+    fn="Rekap-Staff-"+today();
+    sheets.push(["Staff",staff.filter(x=>!x.dihapus).sort((x,y)=>(x.nama||"").localeCompare(y.nama||"")).map(x=>({"Nama":x.nama,"Jabatan":x.jabatan||"","Telepon":x.telepon||"","Status":x.aktif===false?"Nonaktif":"Aktif","Catatan":x.catatan||"","Terakhir diubah oleh":oleh(x.updatedBy),"Waktu ubah":wk(x.updatedAt)}))]);
+  }else if(rk==="kirim"){
+    fn="Rekap-Pengiriman-"+a+"_sd_"+z;
+    sheets.push(["Pengiriman",ship.filter(i=>!i.dihapus&&inr(i)).sort(asc).map(i=>({"Tanggal":tgl(i.tanggal),"Tujuan":i.tujuan,"Barang":i.barang||"","No. Surat Jalan":i.resi||"","Sopir":i.sopir||"","Armada":i.armada||"","Status":i.status,"Dibuat oleh":oleh(i.createdBy),"Waktu dibuat":wk(i.createdAt),"Terakhir diubah oleh":oleh(i.updatedBy),"Waktu ubah":wk(i.updatedAt)}))]);
+  }else{
+    fn="Rekap-Keuangan-"+a+"_sd_"+z;
+    const l=kas.filter(t=>!t.dihapus&&inr(t)).sort(asc);
+    sheets.push(["Transaksi",l.map(t=>({"Tanggal":tgl(t.tanggal),"Jenis":t.jenis==="in"?"Pemasukan":"Pengeluaran","Kategori":t.kat||"","Keterangan":t.ket||"","No. Nota":t.ref||"","Masuk":t.jenis==="in"?t.jml:"","Keluar":t.jenis==="out"?t.jml:"","Dicatat oleh":oleh(t.createdBy)}))]);
+    let tin=0,tout=0;const c={};l.forEach(t=>{if(t.jenis==="in")tin+=t.jml;else{tout+=t.jml;c[t.kat]=(c[t.kat]||0)+t.jml}});
+    const r=[{"Keterangan":"Total pemasukan","Jumlah":tin},{"Keterangan":"Total pengeluaran","Jumlah":tout},{"Keterangan":"Laba bersih","Jumlah":tin-tout}];
+    Object.keys(c).sort((x,y)=>c[y]-c[x]).forEach(k=>r.push({"Keterangan":"Pengeluaran: "+k,"Jumlah":c[k]}));
+    sheets.push(["Ringkasan",r]);
+  }
+  try{await muatXlsx()}catch(e){$("rkErr").textContent="Tidak bisa memuat pengunduh. Cek koneksi internet.";return}
+  try{
+    const wb=XLSX.utils.book_new();
+    sheets.forEach(([n,rows])=>{
+      const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"Info":"Tidak ada data pada rentang ini"}]);
+      const ks=Object.keys(rows[0]||{Info:1});
+      ws["!cols"]=ks.map(k=>({wch:Math.min(40,Math.max(k.length,...rows.map(r=>String(r[k]==null?"":r[k]).length))+2)}));
+      XLSX.utils.book_append_sheet(wb,ws,n);
+    });
+    XLSX.writeFile(wb,fn+".xlsx");$("dRekap").close();
+  }catch(e){$("rkErr").textContent="Gagal membuat file: "+e.message}
 };
 
 /* ---------- mulai ---------- */
