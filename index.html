@@ -127,7 +127,7 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
   <p class="m">Semua perubahan tercatat dengan nama dan jamnya.</p>
   <div class="tb">
     <button class="go" id="pTambah" type="button">+ Jadwal baru</button>
-    <input id="pCari" placeholder="Cari tujuan, barang, sopir..." aria-label="Cari">
+    <input id="pCari" placeholder="Cari tujuan, customer, barang, vendor..." aria-label="Cari">
     <select id="pFs" aria-label="Filter status"><option value="">Semua aktif</option></select>
     <button class="sec" id="pRekap" type="button">Unduh rekap</button>
   </div>
@@ -207,12 +207,14 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
 
 <dialog id="dForm">
   <h2 id="ftitle">Jadwal baru</h2>
-  <label for="ftgl">Tanggal</label><input id="ftgl" type="date">
+  <label for="ftgl">Tanggal kirim</label><input id="ftgl" type="date">
   <label for="ftuj">Tujuan</label><input id="ftuj" maxlength="120" placeholder="Contoh: Surabaya ke Malang">
+  <label for="fcustomer">Customer</label><input id="fcustomer" list="dlCustomer" maxlength="100" autocomplete="off"><datalist id="dlCustomer"></datalist>
   <label for="fbar">Barang</label><input id="fbar" maxlength="120">
+  <label for="fkilo">Kilo</label><input id="fkilo" type="number" min="0" step="0.01" inputmode="decimal">
+  <label for="fkoli">Koli</label><input id="fkoli" type="number" min="0" step="1" inputmode="numeric">
   <label for="fres">No. surat jalan</label><input id="fres" maxlength="60">
-  <label for="fsop">Sopir</label><input id="fsop" list="dlSopir" maxlength="60"><datalist id="dlSopir"></datalist>
-  <label for="farm">Armada (plat atau nama)</label><input id="farm" maxlength="60">
+  <label for="fvendor">Vendor</label><input id="fvendor" list="dlVendor" maxlength="100" autocomplete="off"><datalist id="dlVendor"></datalist>
   <label for="fFile">Foto (opsional, maks 3)</label><input id="fFile" type="file" accept="image/*" multiple><div class="thumbs" id="fThumbs"></div>
   <div class="e" id="ferr" role="alert"></div>
   <div class="row"><button class="sec" id="fbatal" type="button">Batal</button><button class="go" style="margin:0" id="fsave" type="button">Simpan</button></div>
@@ -303,9 +305,13 @@ let ship=[],staff=[];
 S.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;$("pFs").appendChild(o)});
 $("pFs").insertAdjacentHTML("beforeend",'<option value="__del">Dihapus</option>');
 
-onSnapshot(collection(db,"pengiriman"),s=>{ship=s.docs.map(d=>({id:d.id,...d.data()}));drawShip();drawHome();if($("dDet").open)renderDet()},e=>{$("pList").innerHTML=DBERR(e);$("hTerbaru").innerHTML=DBERR(e)});
-onSnapshot(collection(db,"staff"),s=>{staff=s.docs.map(d=>({id:d.id,...d.data()}));drawStaff();drawHome();
-  $("dlSopir").innerHTML=staff.filter(x=>!x.dihapus&&x.aktif!==false).map(x=>'<option value="'+esc(x.nama)+'">').join("")},e=>{$("sList").innerHTML=DBERR(e)});
+onSnapshot(collection(db,"pengiriman"),s=>{
+  ship=s.docs.map(d=>({id:d.id,...d.data()}));
+  const opsi=(key)=>[...new Set(ship.map(x=>(x[key]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(x=>'<option value="'+esc(x)+'">').join("");
+  $("dlCustomer").innerHTML=opsi("customer");$("dlVendor").innerHTML=opsi("vendor");
+  drawShip();drawHome();if($("dDet").open)renderDet()
+},e=>{$("pList").innerHTML=DBERR(e);$("hTerbaru").innerHTML=DBERR(e)});
+onSnapshot(collection(db,"staff"),s=>{staff=s.docs.map(d=>({id:d.id,...d.data()}));drawStaff();drawHome()},e=>{$("sList").innerHTML=DBERR(e)});
 
 /* ---------- beranda ---------- */
 function drawHome(){
@@ -362,9 +368,9 @@ let cur=null,editId=null,armed=false,unsubH=null;
 function drawShip(){
   const q=$("pCari").value.trim().toLowerCase(),f=$("pFs").value;
   const l=ship.filter(i=>f==="__del"?i.dihapus:(!i.dihapus&&(!f||i.status===f)))
-    .filter(i=>!q||[i.tujuan,i.barang,i.resi,i.sopir,i.armada].join(" ").toLowerCase().includes(q))
+    .filter(i=>!q||[i.tujuan,i.customer,i.barang,i.kilo,i.koli,i.resi,i.vendor].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>(b.tanggal||"").localeCompare(a.tanggal||""));
-  $("pList").innerHTML=l.length?l.map(i=>`<button class="card" style="--c:${col(i.status)}" data-id="${i.id}"><div class="r"><b>${esc(i.tujuan)}</b><span class="badge">${esc(i.status)}</span></div><div class="sub">${tgl(i.tanggal)}${i.barang?" · "+esc(i.barang):""}${i.resi?" · No. "+esc(i.resi):""}</div><div class="sub">${esc(i.sopir||"Sopir belum diisi")}${i.armada?" · "+esc(i.armada):""}</div><div class="sub">Terakhir: ${esc(i.updatedBy&&i.updatedBy.nama)} · ${fmt(i.updatedAt)}${i.fotoJml?" · "+i.fotoJml+" foto":""}</div></button>`).join(""):'<p class="empty">Belum ada jadwal di sini. Tekan "+ Jadwal baru" untuk menambah.</p>';
+  $("pList").innerHTML=l.length?l.map(i=>`<button class="card" style="--c:${col(i.status)}" data-id="${i.id}"><div class="r"><b>${esc(i.tujuan)}</b><span class="badge">${esc(i.status)}</span></div><div class="sub">Tanggal kirim: ${tgl(i.tanggal)}${i.customer?" · "+esc(i.customer):""}</div><div class="sub">${i.barang?esc(i.barang):""}${i.kilo!==undefined&&i.kilo!==""?" · "+esc(String(i.kilo))+" kg":""}${i.koli!==undefined&&i.koli!==""?" · "+esc(String(i.koli))+" koli":""}${i.resi?" · No. "+esc(i.resi):""}</div><div class="sub">${i.vendor?"Vendor: "+esc(i.vendor):""}</div><div class="sub">Terakhir: ${esc(i.updatedBy&&i.updatedBy.nama)} · ${fmt(i.updatedAt)}${i.fotoJml?" · "+i.fotoJml+" foto":""}</div></button>`).join(""):'<p class="empty">Belum ada jadwal di sini. Tekan "+ Jadwal baru" untuk menambah.</p>';
 }
 $("pCari").oninput=$("pFs").onchange=drawShip;
 $("pList").onclick=e=>{const b=e.target.closest(".card");if(b)openDet(b.dataset.id)};
@@ -382,15 +388,29 @@ function drawGal(l){
 
 function openForm(it){
   editId=it?it.id:null;$("ftitle").textContent=it?"Ubah jadwal":"Jadwal baru";$("ferr").textContent="";
-  fFoto.length=0;drawF();$("ftgl").value=it?it.tanggal:today();$("ftuj").value=it?it.tujuan:"";$("fbar").value=it?it.barang||"":"";
-  $("fres").value=it?it.resi||"":"";$("fsop").value=it?it.sopir||"":"";$("farm").value=it?it.armada||"":"";
+  fFoto.length=0;drawF();$("ftgl").value=it?it.tanggal:today();$("ftuj").value=it?it.tujuan:"";
+  $("fcustomer").value=it?it.customer||"":"";
+  $("fbar").value=it?it.barang||"":"";
+  $("fkilo").value=it&&it.kilo!==undefined?it.kilo:"";$("fkoli").value=it&&it.koli!==undefined?it.koli:"";
+  $("fres").value=it?it.resi||"":"";$("fvendor").value=it?it.vendor||"":"";
   $("dForm").showModal();
 }
 $("pTambah").onclick=()=>needName(()=>openForm(null));
 $("fbatal").onclick=()=>$("dForm").close();
 $("fsave").onclick=()=>needName(async()=>{
-  const v={tanggal:$("ftgl").value,tujuan:$("ftuj").value.trim(),barang:$("fbar").value.trim(),resi:$("fres").value.trim(),sopir:$("fsop").value.trim(),armada:$("farm").value.trim()};
-  if(!v.tanggal||!v.tujuan){$("ferr").textContent="Isi tanggal dan tujuan.";return}
+  const kilo=$("fkilo").value.trim(),koli=$("fkoli").value.trim();
+  const v={
+    tanggal:$("ftgl").value,
+    tujuan:$("ftuj").value.trim(),
+    customer:$("fcustomer").value.trim(),
+    barang:$("fbar").value.trim(),
+    kilo:kilo===""?"":Number(kilo),
+    koli:koli===""?"":Number(koli),
+    resi:$("fres").value.trim(),
+    vendor:$("fvendor").value.trim()
+  };
+  if(!v.tanggal||!v.tujuan){$("ferr").textContent="Isi tanggal kirim dan tujuan.";return}
+  if((kilo!==""&&(!Number.isFinite(v.kilo)||v.kilo<0))||(koli!==""&&(!Number.isInteger(v.koli)||v.koli<0))){$("ferr").textContent="Kilo harus angka positif dan koli harus bilangan bulat positif.";return}
   const b=writeBatch(db),t=serverTimestamp();
   if(editId){const r=doc(db,"pengiriman",editId);b.update(r,{...v,...plusFoto(fFoto.length),updatedBy:who(),updatedAt:t});b.set(doc(collection(r,"riwayat")),log("diubah","","",fFoto.length));simpanFoto(b,r,fFoto,"Jadwal")}
   else{const r=doc(collection(db,"pengiriman"));b.set(r,{...v,status:"Menunggu",dihapus:false,fotoJml:fFoto.length,createdBy:who(),createdAt:t,updatedBy:who(),updatedAt:t});b.set(doc(collection(r,"riwayat")),log("dibuat","Menunggu","",fFoto.length));simpanFoto(b,r,fFoto,"Jadwal")}
@@ -412,7 +432,7 @@ function openDet(id){
 }
 function renderDet(){
   const i=ship.find(x=>x.id===cur);if(!i)return;
-  $("dinfo").innerHTML=`<h2>${esc(i.tujuan)}</h2><div class="sub">${tgl(i.tanggal)}${i.barang?" · "+esc(i.barang):""}</div><div class="sub">${i.resi?"No. surat jalan "+esc(i.resi)+" · ":""}${esc(i.sopir||"Sopir belum diisi")}${i.armada?" · "+esc(i.armada):""}</div><div class="sub">Dibuat oleh ${esc(i.createdBy&&i.createdBy.nama)} · ${fmt(i.createdAt)}</div><p><b style="color:${col(i.status)}">${i.dihapus?"DIHAPUS · ":""}${esc(i.status)}</b></p>`;
+  $("dinfo").innerHTML=`<h2>${esc(i.tujuan)}</h2><div class="sub">Tanggal kirim: ${tgl(i.tanggal)}${i.customer?" · Customer: "+esc(i.customer):""}</div><div class="sub">${i.barang?esc(i.barang):""}${i.kilo!==undefined&&i.kilo!==""?" · "+esc(String(i.kilo))+" kg":""}${i.koli!==undefined&&i.koli!==""?" · "+esc(String(i.koli))+" koli":""}</div><div class="sub">${i.resi?"No. surat jalan "+esc(i.resi):""}${i.vendor?" · Vendor: "+esc(i.vendor):""}</div><div class="sub">Dibuat oleh ${esc(i.createdBy&&i.createdBy.nama)} · ${fmt(i.createdAt)}</div><p><b style="color:${col(i.status)}">${i.dihapus?"DIHAPUS · ":""}${esc(i.status)}</b></p>`;
   $("dstat").innerHTML=i.dihapus?"":S.map(s=>`<button type="button" style="--c:${col(s)}" aria-pressed="${i.status===s}" data-s="${s}">${s}</button>`).join("");
   $("dbtn").innerHTML=i.dihapus?'<button class="sec" id="bpul" type="button">Pulihkan jadwal</button>':`<button class="sec" id="bfoto" type="button">Kirim foto/catatan saja</button><button class="sec" id="bedit" type="button">Ubah data</button><button class="sec${armed?" sure":""}" id="bhapus" type="button">${armed?"Yakin hapus?":"Hapus"}</button>`;
 }
@@ -675,7 +695,7 @@ $("rkGo").onclick=async()=>{
     sheets.push(["Staff",staff.filter(x=>!x.dihapus).sort((x,y)=>(x.nama||"").localeCompare(y.nama||"")).map(x=>({"Nama":x.nama,"Jabatan":x.jabatan||"","Telepon":x.telepon||"","Status":x.aktif===false?"Nonaktif":"Aktif","Catatan":x.catatan||"","Terakhir diubah oleh":oleh(x.updatedBy),"Waktu ubah":wk(x.updatedAt)}))]);
   }else if(rk==="kirim"){
     fn="Rekap-Pengiriman-"+a+"_sd_"+z;
-    sheets.push(["Pengiriman",(lst=ship.filter(i=>!i.dihapus&&inr(i)).sort(asc)).map(i=>({"Tanggal":tgl(i.tanggal),"Tujuan":i.tujuan,"Barang":i.barang||"","No. Surat Jalan":i.resi||"","Sopir":i.sopir||"","Armada":i.armada||"","Status":i.status,"Jumlah foto":i.fotoJml||0,"Dibuat oleh":oleh(i.createdBy),"Waktu dibuat":wk(i.createdAt),"Terakhir diubah oleh":oleh(i.updatedBy),"Waktu ubah":wk(i.updatedAt)}))]);
+    sheets.push(["Pengiriman",(lst=ship.filter(i=>!i.dihapus&&inr(i)).sort(asc)).map(i=>({"Tanggal Kirim":tgl(i.tanggal),"Tujuan":i.tujuan,"Customer":i.customer||"","Barang":i.barang||"","Kilo":i.kilo??"","Koli":i.koli??"","No. Surat Jalan":i.resi||"","Vendor":i.vendor||"","Status":i.status,"Jumlah foto":i.fotoJml||0,"Dibuat oleh":oleh(i.createdBy),"Waktu dibuat":wk(i.createdAt),"Terakhir diubah oleh":oleh(i.updatedBy),"Waktu ubah":wk(i.updatedAt)}))]);
   }else{
     fn="Rekap-Keuangan-"+a+"_sd_"+z;
     const l=kas.filter(t=>!t.dihapus&&inr(t)).sort(asc);
