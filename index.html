@@ -85,6 +85,15 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
 .thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--out);color:#fff;line-height:1;padding:0}
 .lf{width:84px;height:84px;object-fit:cover;border-radius:6px;margin:6px 6px 0 0;cursor:pointer}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.sum b{font-size:17px}.bar{grid-template-columns:100px 1fr 90px}}
+
+.finance-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.finance-form-grid h3{font-size:15px;margin:8px 0;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:8px}
+.finance-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-pay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.finance-pay div{padding:10px;border:1px solid var(--line);border-radius:6px}
+.finance-pay span{display:block;font-size:13px;color:var(--mute)}
+.finance-pay b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.finance-form-grid{grid-template-columns:1fr;gap:12px}.finance-pay{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:1fr}.sum div+div{border-left:0;border-top:1px solid var(--line)}.sum[style*="grid-template-columns:repeat(2"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -147,37 +156,66 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
   <div id="kApp" hidden>
     <div class="tb" style="justify-content:space-between;align-items:end">
       <p class="m" style="margin:0">Masuk sebagai <b id="kWho"></b></p>
-      <div style="display:flex;gap:10px;align-items:end"><div><label for="kBln" style="margin-top:0">Periode</label><input type="month" id="kBln"></div><button class="sec" id="kRekap" type="button">Unduh rekap</button><button class="sec" id="kKeluar" type="button">Keluar</button></div>
+      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div><label for="kBln" style="margin-top:0">Periode</label><input type="month" id="kBln"></div><button class="sec" id="kRekap" type="button">Unduh rekap</button><button class="sec" id="kKeluar" type="button">Keluar</button></div>
     </div>
-    <div id="kMig" class="box" hidden><b id="kMigt"></b> Pindahkan ke database supaya tidak hilang dan bisa dilihat admin lain.<br><button class="go" style="width:auto;margin:8px 0 0;padding:9px 14px" id="kMigb" type="button">Pindahkan ke database</button><div class="e" id="kMige" role="alert"></div></div>
+    <div id="kMig" class="box" hidden><b id="kMigt"></b> Pindahkan catatan keuangan lama dari perangkat ini ke database.<br><button class="go" style="width:auto;margin:8px 0 0;padding:9px 14px" id="kMigb" type="button">Pindahkan catatan lama</button><div class="e" id="kMige" role="alert"></div></div>
     <div class="sum" aria-live="polite">
-      <div><span>Pemasukan</span><b class="in" id="kTin">Rp 0</b></div>
-      <div><span>Pengeluaran</span><b class="out" id="kTout">Rp 0</b></div>
-      <div><span>Laba bersih</span><b id="kTnet">Rp 0</b></div>
+      <div><span>Total harga jual</span><b class="in" id="kTin">Rp 0</b></div>
+      <div><span>Total harga vendor</span><b class="out" id="kTout">Rp 0</b></div>
+      <div><span>Laba sebelum operasional</span><b id="kTnet">Rp 0</b></div>
     </div>
-    <div class="grid">
-      <div>
-        <div class="box">
-          <h2>Catat transaksi</h2>
-          <div class="f"><div class="seg" role="group" aria-label="Jenis transaksi"><button type="button" id="kBIn" aria-pressed="true">Pemasukan</button><button type="button" id="kBOut" aria-pressed="false">Pengeluaran</button></div></div>
-          <div class="f"><label for="kTgl">Tanggal</label><input type="date" id="kTgl"></div>
-          <div class="f"><label for="kKat">Kategori</label><select id="kKat"></select></div>
-          <div class="f"><label for="kKet">Keterangan</label><input id="kKet" placeholder="Contoh: Pengiriman Surabaya–Malang"></div>
-          <div class="f"><label for="kRef">No. surat jalan / nota (opsional)</label><input id="kRef"></div>
-          <div class="f"><label for="kJml">Jumlah (Rp)</label><input type="number" id="kJml" min="0" step="1" inputmode="numeric"></div>
-          <div class="e" id="kErr" role="alert"></div>
-          <button class="go" style="margin-top:4px" id="kSimpan" type="button">Simpan transaksi</button>
-        </div>
-        <div class="box" style="margin-top:18px"><h2>Pengeluaran per kategori</h2><div id="kRinci"></div></div>
+    <div class="sum" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-8px">
+      <div><span>Total kilo</span><b id="kKilo">0 kg</b></div>
+      <div><span>Total koli</span><b id="kKoli">0 koli</b></div>
+    </div>
+    <div class="box" style="margin-bottom:18px">
+      <h2>Status pembayaran periode ini</h2>
+      <div class="finance-pay">
+        <div><span>Customer · Lunas</span><b id="kInPaid">Rp 0</b></div>
+        <div><span>Customer · Belum lunas</span><b id="kInUnpaid">Rp 0</b></div>
+        <div><span>Vendor · Lunas</span><b id="kOutPaid">Rp 0</b></div>
+        <div><span>Vendor · Belum lunas</span><b id="kOutUnpaid">Rp 0</b></div>
       </div>
-      <div class="box">
-        <h2>Daftar transaksi</h2>
-        <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="n">Jumlah</th><th></th></tr></thead><tbody id="kRows"></tbody></table></div>
-        <div class="tools">
-          <div style="max-width:200px"><label for="kCari">Cari</label><input id="kCari" placeholder="Keterangan atau no. nota"></div>
-          <label style="display:flex;gap:6px;align-items:center;margin:0 0 10px"><input type="checkbox" id="kSd"> Tampilkan yang dihapus</label>
+    </div>
+    <div class="box" style="margin-bottom:18px">
+      <h2 id="kFormTitle">Tambah transaksi jasa</h2>
+      <div class="finance-form-grid">
+        <div>
+          <h3>Pemasukan</h3>
+          <label for="kTgl">Tanggal</label><input type="date" id="kTgl">
+          <label for="kCustomer">Customer &amp; STT</label><input id="kCustomer" maxlength="140" placeholder="Nama customer / No. STT">
+          <label for="kTujuan">Tujuan</label><input id="kTujuan" maxlength="120">
+          <label for="kInv">No. Inv</label><input id="kInv" maxlength="60">
+          <div class="finance-two">
+            <div><label for="kKoliIn">Koli</label><input type="number" id="kKoliIn" min="0" step="1" inputmode="numeric"></div>
+            <div><label for="kKiloIn">Kilo</label><input type="number" id="kKiloIn" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <label for="kHargaJual">Harga jual (Rp)</label><input type="number" id="kHargaJual" min="0" step="1" inputmode="numeric">
+          <label for="kStatusIn">Status pembayaran customer</label><select id="kStatusIn"><option value="BELUM LUNAS">BELUM LUNAS</option><option value="LUNAS">LUNAS</option></select>
+          <label for="kBayarIn">Tanggal terbayar</label><input type="date" id="kBayarIn">
+        </div>
+        <div>
+          <h3>Pengeluaran</h3>
+          <label for="kHargaVendor">Harga vendor (Rp)</label><input type="number" id="kHargaVendor" min="0" step="1" inputmode="numeric">
+          <label for="kNamaVendor">Nama vendor</label><input id="kNamaVendor" maxlength="100">
+          <label for="kStatusOut">Status pembayaran vendor</label><select id="kStatusOut"><option value="BELUM LUNAS">BELUM LUNAS</option><option value="LUNAS">LUNAS</option></select>
+          <label for="kBayarOut">Tanggal terbayar</label><input type="date" id="kBayarOut">
+          <p class="m" style="margin-top:18px">Satu catatan menggabungkan pemasukan customer dan biaya vendor, seperti satu baris pada Excel.</p>
         </div>
       </div>
+      <div class="e" id="kErr" role="alert"></div>
+      <div class="row"><button class="sec" id="kBatalEdit" type="button" hidden>Batal edit</button><button class="go" style="margin:0" id="kSimpan" type="button">Simpan transaksi</button></div>
+    </div>
+    <div class="box">
+      <h2>Daftar transaksi jasa</h2>
+      <div class="tools" style="margin:0 0 12px">
+        <div style="max-width:260px;flex:1"><label for="kCari">Cari</label><input id="kCari" placeholder="Customer, tujuan, STT, invoice, vendor"></div>
+        <label style="display:flex;gap:6px;align-items:center;margin:0 0 10px"><input type="checkbox" id="kSd"> Tampilkan yang dihapus</label>
+      </div>
+      <div class="scroll"><table style="min-width:1250px"><thead><tr>
+        <th>Tanggal</th><th>Customer &amp; STT</th><th>Tujuan</th><th>No. Inv</th><th class="n">Koli</th><th class="n">Kilo</th><th class="n">Harga jual</th><th>Status customer</th><th>Tgl. terbayar</th><th class="n">Harga vendor</th><th>Nama vendor</th><th>Status vendor</th><th>Tgl. terbayar</th><th>Aksi</th>
+      </tr></thead><tbody id="kRows"></tbody></table></div>
+      <div id="kLegacy" style="margin-top:18px" hidden><h3>Catatan keuangan format lama</h3><p class="m">Catatan lama tetap disimpan dan ditampilkan terpisah; tidak ikut dalam total transaksi jasa baru.</p><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Kategori</th><th class="n">Jumlah</th><th>Aksi</th></tr></thead><tbody id="kLegacyRows"></tbody></table></div></div>
     </div>
   </div>
 </section>
@@ -478,12 +516,18 @@ $("dDet").addEventListener("click",e=>{if(e.target.classList.contains("lf")){$("
 $("fotoTutup").onclick=()=>$("dFoto").close();
 $("dDet").addEventListener("close",()=>{if(unsubF){unsubF();unsubF=null}$("dgal").innerHTML="";$("dgh").hidden=true;if(unsubH){unsubH();unsubH=null}cur=null;armed=false});
 
-/* ---------- keuangan (login) ---------- */
-const CAT={in:["Jasa pengiriman","Sewa armada","Jasa gudang","Pemasukan lain"],out:["BBM","Gaji sopir dan kru","Perawatan armada","Tol dan parkir","Operasional kantor","Pajak dan perizinan","Pengeluaran lain"]};
-let jenis="in",kas=[],me=null,unsubK=null,kArm=null;
-const fillCat=()=>{$("kKat").innerHTML=CAT[jenis].map(c=>"<option>"+c+"</option>").join("")};
-const setJenis=j=>{jenis=j;$("kBIn").setAttribute("aria-pressed",j==="in");$("kBOut").setAttribute("aria-pressed",j==="out");fillCat()};
-$("kBIn").onclick=()=>setJenis("in");$("kBOut").onclick=()=>setJenis("out");
+/* ---------- keuangan jasa (login) ---------- */
+let kas=[],me=null,unsubK=null,kArm=null,kEdit=null;
+const statusBayar=["LUNAS","BELUM LUNAS"];
+const rupiah=n=>rp(Number(n)||0);
+const angka=v=>v===null||v===undefined||v===""?0:Number(v)||0;
+const isi=(id,v)=>$(id).value=v==null?"":String(v);
+const formKosong=()=>{
+  kEdit=null;
+  ["kCustomer","kTujuan","kInv","kKoliIn","kKiloIn","kHargaJual","kBayarIn","kHargaVendor","kNamaVendor","kBayarOut"].forEach(id=>isi(id,""));
+  $("kTgl").value=today();$("kStatusIn").value="BELUM LUNAS";$("kStatusOut").value="BELUM LUNAS";
+  $("kFormTitle").textContent="Tambah transaksi jasa";$("kSimpan").textContent="Simpan transaksi";$("kBatalEdit").hidden=true;$("kErr").textContent="";
+};
 $("kMasuk").onclick=async()=>{
   $("kLerr").textContent="";
   try{await signInWithEmailAndPassword(auth,$("kEm").value.trim(),$("kPw").value)}
@@ -498,46 +542,93 @@ onAuthStateChanged(auth,u=>{
   if(!u){me=null;kas=[];$("kLogin").hidden=false;$("kApp").hidden=true;return}
   const p=(u.email||"").split("@")[0];
   me={uid:u.uid,nama:p.charAt(0).toUpperCase()+p.slice(1)};
-  $("kWho").textContent=me.nama;$("kLogin").hidden=true;$("kApp").hidden=false;showMig();
+  $("kWho").textContent=me.nama;$("kLogin").hidden=true;$("kApp").hidden=false;showMig();formKosong();
   unsubK=onSnapshot(collection(db,"kas"),s=>{kas=s.docs.map(d=>({id:d.id,...d.data()}));drawKas()},
-    e=>{$("kRows").innerHTML='<tr><td colspan="5" class="empty">'+(e.code==="permission-denied"?"Akun ini tidak punya akses ke keuangan.":"Tidak bisa membuka data ("+esc(e.code)+").")+'</td></tr>'});
+    e=>{$("kRows").innerHTML='<tr><td colspan="14" class="empty">'+(e.code==="permission-denied"?"Akun ini tidak punya akses ke keuangan.":"Tidak bisa membuka data ("+esc(e.code)+").")+'</td></tr>'});
 });
 function drawKas(){
   const b=$("kBln").value,q=$("kCari").value.trim().toLowerCase(),sd=$("kSd").checked;
   const per=kas.filter(t=>!b||(t.tanggal||"").slice(0,7)===b);
-  let tin=0,tout=0;const cat={};
-  per.filter(t=>!t.dihapus).forEach(t=>{if(t.jenis==="in")tin+=t.jml;else{tout+=t.jml;cat[t.kat]=(cat[t.kat]||0)+t.jml}});
-  $("kTin").textContent=rp(tin);$("kTout").textContent=rp(tout);
-  const net=tin-tout;$("kTnet").textContent=rp(net);$("kTnet").className=net<0?"out":"in";
-  const l=per.filter(t=>sd||!t.dihapus).filter(t=>!q||((t.ket||"")+" "+(t.ref||"")).toLowerCase().includes(q)).sort((a,c)=>(c.tanggal||"").localeCompare(a.tanggal||""));
-  $("kRows").innerHTML=l.length?l.map(t=>{const s=t.jenis==="in";
+  const aktif=per.filter(t=>t.format==="jasa-v2"&&!t.dihapus);
+  let tin=0,tout=0,kilo=0,koli=0,inPaid=0,inUnpaid=0,outPaid=0,outUnpaid=0;
+  aktif.forEach(t=>{
+    const jual=angka(t.hargaJual),vendor=angka(t.hargaVendor);
+    tin+=jual;tout+=vendor;kilo+=angka(t.kilo);koli+=angka(t.koli);
+    if(t.statusMasuk==="LUNAS")inPaid+=jual;else inUnpaid+=jual;
+    if(t.statusKeluar==="LUNAS")outPaid+=vendor;else outUnpaid+=vendor;
+  });
+  $("kTin").textContent=rupiah(tin);$("kTout").textContent=rupiah(tout);
+  const net=tin-tout;$("kTnet").textContent=rupiah(net);$("kTnet").className=net<0?"out":"in";
+  $("kKilo").textContent=new Intl.NumberFormat("id-ID",{maximumFractionDigits:2}).format(kilo)+" kg";
+  $("kKoli").textContent=new Intl.NumberFormat("id-ID").format(koli)+" koli";
+  $("kInPaid").textContent=rupiah(inPaid);$("kInUnpaid").textContent=rupiah(inUnpaid);
+  $("kOutPaid").textContent=rupiah(outPaid);$("kOutUnpaid").textContent=rupiah(outUnpaid);
+  const cari=t=>[t.customerSTT,t.tujuan,t.noInv,t.namaVendor].join(" ").toLowerCase().includes(q);
+  const l=per.filter(t=>t.format==="jasa-v2"&&(sd||!t.dihapus)&&(!q||cari(t))).sort((a,c)=>(c.tanggal||"").localeCompare(a.tanggal||""));
+  $("kRows").innerHTML=l.length?l.map(t=>{
+    const btn=t.dihapus
+      ?"<button class='del' data-id='"+t.id+"' data-a='pul'>Pulihkan</button>"
+      :"<button class='del' data-id='"+t.id+"' data-a='edit'>Edit</button> <button class='del"+(kArm===t.id?" sure":"")+"' data-id='"+t.id+"' data-a='del'>"+(kArm===t.id?"Yakin hapus?":"Hapus")+"</button>";
+    return "<tr"+(t.dihapus?" class='dl'":"")+"><td>"+tgl(t.tanggal)+"</td><td>"+esc(t.customerSTT)+"</td><td>"+esc(t.tujuan)+"</td><td>"+esc(t.noInv)+"</td><td class='n'>"+(t.koli??"")+"</td><td class='n'>"+(t.kilo??"")+"</td><td class='n'>"+rupiah(t.hargaJual)+"</td><td>"+esc(t.statusMasuk||"BELUM LUNAS")+"</td><td>"+tgl(t.tglTerbayarMasuk||"")+"</td><td class='n'>"+rupiah(t.hargaVendor)+"</td><td>"+esc(t.namaVendor)+"</td><td>"+esc(t.statusKeluar||"BELUM LUNAS")+"</td><td>"+tgl(t.tglTerbayarKeluar||"")+"</td><td>"+btn+"</td></tr>";
+  }).join(""):"<tr><td colspan='14' class='empty'>Belum ada transaksi jasa pada periode ini.</td></tr>";
+  const legacy=per.filter(t=>t.format!=="jasa-v2"&&(sd||!t.dihapus));
+  $("kLegacy").hidden=!legacy.length;
+  $("kLegacyRows").innerHTML=legacy.length?legacy.sort((a,c)=>(c.tanggal||"").localeCompare(a.tanggal||"")).map(t=>{
     const btn=t.dihapus?"<button class='del' data-id='"+t.id+"' data-a='pul'>Pulihkan</button>":"<button class='del"+(kArm===t.id?" sure":"")+"' data-id='"+t.id+"' data-a='del'>"+(kArm===t.id?"Yakin hapus?":"Hapus")+"</button>";
-    return "<tr"+(t.dihapus?" class='dl'":"")+"><td>"+tgl(t.tanggal)+"</td><td>"+esc(t.ket)+(t.ref?"<br><small style='color:var(--mute)'>No. "+esc(t.ref)+"</small>":"")+"<br><small style='color:var(--mute)'>oleh "+esc(t.createdBy&&t.createdBy.nama)+"</small></td><td>"+esc(t.kat)+"</td><td class='n "+(s?"in":"out")+"'>"+(s?"+ ":"- ")+rp(t.jml)+"</td><td>"+btn+"</td></tr>"}).join("")
-    :"<tr><td colspan='5' class='empty'>Belum ada transaksi di periode ini.</td></tr>";
-  const keys=Object.keys(cat).sort((a,c)=>cat[c]-cat[a]);
-  $("kRinci").innerHTML=keys.length?keys.map(k=>"<div class='bar'><span>"+esc(k)+"</span><i style='width:"+Math.max(3,cat[k]/tout*100)+"%'></i><span style='text-align:right'>"+rp(cat[k])+"</span></div>").join(""):"<div class='empty' style='padding:4px 0'>Belum ada pengeluaran.</div>";
+    return "<tr"+(t.dihapus?" class='dl'":"")+"><td>"+tgl(t.tanggal)+"</td><td>"+(t.jenis==="in"?"Pemasukan":"Pengeluaran")+"</td><td>"+esc(t.ket)+"</td><td>"+esc(t.kat)+"</td><td class='n'>"+rupiah(t.jml)+"</td><td>"+btn+"</td></tr>";
+  }).join(""):"";
 }
 $("kBln").onchange=$("kCari").oninput=$("kSd").onchange=drawKas;
+$("kBatalEdit").onclick=formKosong;
+function editKas(t){
+  kEdit=t.id;
+  isi("kTgl",t.tanggal);isi("kCustomer",t.customerSTT);isi("kTujuan",t.tujuan);isi("kInv",t.noInv);
+  isi("kKoliIn",t.koli);isi("kKiloIn",t.kilo);isi("kHargaJual",t.hargaJual);
+  isi("kStatusIn",t.statusMasuk||"BELUM LUNAS");isi("kBayarIn",t.tglTerbayarMasuk);
+  isi("kHargaVendor",t.hargaVendor);isi("kNamaVendor",t.namaVendor);
+  isi("kStatusOut",t.statusKeluar||"BELUM LUNAS");isi("kBayarOut",t.tglTerbayarKeluar);
+  $("kFormTitle").textContent="Edit transaksi jasa";$("kSimpan").textContent="Simpan perubahan";$("kBatalEdit").hidden=false;$("kErr").textContent="";
+  $("kFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
 $("kSimpan").onclick=async()=>{
-  const j=Number($("kJml").value),k=$("kKet").value.trim(),d=$("kTgl").value;
-  if(!d){$("kErr").textContent="Pilih tanggal transaksi.";return}
-  if(!k){$("kErr").textContent="Isi keterangan transaksi.";return}
-  if(!(j>0)){$("kErr").textContent="Isi jumlah lebih dari 0.";return}
+  const d=$("kTgl").value,customer=$("kCustomer").value.trim(),tujuan=$("kTujuan").value.trim(),jual=Number($("kHargaJual").value),vendor=$("kHargaVendor").value===""?0:Number($("kHargaVendor").value);
+  const koli=$("kKoliIn").value===""?null:Number($("kKoliIn").value),kilo=$("kKiloIn").value===""?null:Number($("kKiloIn").value);
+  if(!d){$("kErr").textContent="Pilih tanggal.";return}
+  if(!customer){$("kErr").textContent="Isi Customer & STT.";return}
+  if(!tujuan){$("kErr").textContent="Isi tujuan.";return}
+  if(!(jual>0)||!Number.isFinite(jual)){$("kErr").textContent="Harga jual harus lebih dari 0.";return}
+  if(!Number.isFinite(vendor)||vendor<0){$("kErr").textContent="Harga vendor tidak boleh negatif.";return}
+  if(koli!==null&&(!Number.isInteger(koli)||koli<0)){$("kErr").textContent="Koli harus berupa bilangan bulat 0 atau lebih.";return}
+  if(kilo!==null&&(!Number.isFinite(kilo)||kilo<0)){$("kErr").textContent="Kilo tidak boleh negatif.";return}
   $("kErr").textContent="";
-  const w={uid:me.uid,nama:me.nama},t=serverTimestamp();
+  const w={uid:me.uid,nama:me.nama},ts=serverTimestamp();
+  const data={
+    format:"jasa-v2",jenis:"in",tanggal:d,customerSTT:customer,tujuan,noInv:$("kInv").value.trim(),
+    koli,kilo,hargaJual:jual,statusMasuk:$("kStatusIn").value,tglTerbayarMasuk:$("kBayarIn").value,
+    hargaVendor:vendor,namaVendor:$("kNamaVendor").value.trim(),statusKeluar:$("kStatusOut").value,
+    tglTerbayarKeluar:$("kBayarOut").value,kat:"Transaksi jasa",ket:customer,ref:$("kInv").value.trim(),
+    jml:jual,dihapus:false,updatedBy:w,updatedAt:ts
+  };
   try{
-    await addDoc(collection(db,"kas"),{jenis,tanggal:d,kat:$("kKat").value,ket:k,ref:$("kRef").value.trim(),jml:j,dihapus:false,createdBy:w,createdAt:t,updatedBy:w,updatedAt:t});
-    $("kKet").value="";$("kRef").value="";$("kJml").value="";
+    if(kEdit){
+      await updateDoc(doc(db,"kas",kEdit),data);
+    }else{
+      data.createdBy=w;data.createdAt=ts;
+      await addDoc(collection(db,"kas"),data);
+    }
     if($("kBln").value&&$("kBln").value!==d.slice(0,7))$("kBln").value=d.slice(0,7);
-    drawKas();
+    formKosong();drawKas();
   }catch(e){$("kErr").textContent="Gagal menyimpan: "+e.code}
 };
-$("kRows").onclick=async e=>{
+$("kRows").onclick=$("kLegacyRows").onclick=async e=>{
   const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
-  const a=e.target.dataset.a;
+  const a=e.target.dataset.a,t=kas.find(x=>x.id===id);
+  if(a==="edit"&&t&&t.format==="jasa-v2"){editKas(t);return}
   if(a==="del"&&kArm!==id){kArm=id;drawKas();return}
-  try{await updateDoc(doc(db,"kas",id),{dihapus:a==="del",updatedBy:{uid:me.uid,nama:me.nama},updatedAt:serverTimestamp()});kArm=null}
-  catch(x){$("kErr").textContent="Gagal: "+x.code}
+  if(a==="del"||a==="pul"){
+    try{await updateDoc(doc(db,"kas",id),{dihapus:a==="del",updatedBy:{uid:me.uid,nama:me.nama},updatedAt:serverTimestamp()});kArm=null;if(kEdit===id)formKosong()}
+    catch(x){$("kErr").textContent="Gagal: "+x.code}
+  }
 };
 function oldData(){try{if(localStorage.getItem("rba-migrasi")==="1")return[];const r=JSON.parse(localStorage.getItem("rba-keuangan-v1")||"[]");return Array.isArray(r)?r.filter(t=>t&&t.jml>0&&t.tgl&&t.ket):[]}catch(e){return[]}}
 function showMig(){const o=oldData();$("kMig").hidden=!o.length;$("kMigt").textContent="Ada "+o.length+" catatan lama di perangkat ini."}
@@ -554,7 +645,6 @@ $("kMigb").onclick=async()=>{
     showMig();
   }catch(e){$("kMige").textContent="Gagal memindahkan: "+e.code}
 };
-
 /* ---------- unduh rekap (Excel) ---------- */
 let rk=null;
 const wk=t=>t&&t.toDate?t.toDate().toLocaleString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
@@ -702,14 +792,37 @@ $("rkGo").onclick=async()=>{
     sheets.push(["Staff",staff.filter(x=>!x.dihapus).sort((x,y)=>(x.nama||"").localeCompare(y.nama||"")).map(x=>({"Nama":x.nama,"Jabatan":x.jabatan||"","Telepon":x.telepon||"","Status":x.aktif===false?"Nonaktif":"Aktif","Catatan":x.catatan||"","Terakhir diubah oleh":oleh(x.updatedBy),"Waktu ubah":wk(x.updatedAt)}))]);
   }else if(rk==="kirim"){
     fn="Rekap-Pengiriman-"+a+"_sd_"+z;
-    sheets.push(["Pengiriman",(lst=ship.filter(i=>!i.dihapus&&inr(i)).sort(asc)).map(i=>({"Tanggal Pengirim":tgl(i.tanggal),"Tujuan":i.tujuan||"","Customer":i.customer||"","Barang":i.barang||"","Pengemasan Barang":i.pengemasanBarang||"","Kilo dan Koli Barang":[i.kilo!==undefined&&i.kilo!==""?String(i.kilo)+" kg":"",i.koli!==undefined&&i.koli!==""?String(i.koli)+" koli":""].filter(Boolean).join(" / "),"No. Surat Jalan":i.resi||"","No. STT":i.noSTT||"","Armada":i.armada||"","Tanggal Barang Terkirim":i.tanggalTerkirim?tgl(i.tanggalTerkirim):""}))]);
+    sheets.push(["Pengiriman",(lst=ship.filter(i=>!i.dihapus&&inr(i)).sort(asc)).map(i=>({"Tanggal Kirim":tgl(i.tanggal),"Tujuan":i.tujuan||"","Customer":i.customer||"","Barang":i.barang||"","Pengemasan Barang":i.pengemasanBarang||"","Kilo dan Koli Barang":[i.kilo!==undefined&&i.kilo!==""?String(i.kilo)+" kg":"",i.koli!==undefined&&i.koli!==""?String(i.koli)+" koli":""].filter(Boolean).join(" / "),"No. Surat Jalan":i.resi||"","No. STT":i.noSTT||"","Armada":i.armada||"","Vendor":i.vendor||"","Tanggal Barang Terkirim":i.tanggalTerkirim?tgl(i.tanggalTerkirim):""}))]);
   }else{
     fn="Rekap-Keuangan-"+a+"_sd_"+z;
-    const l=kas.filter(t=>!t.dihapus&&inr(t)).sort(asc);
-    sheets.push(["Transaksi",l.map(t=>({"Tanggal":tgl(t.tanggal),"Jenis":t.jenis==="in"?"Pemasukan":"Pengeluaran","Kategori":t.kat||"","Keterangan":t.ket||"","No. Nota":t.ref||"","Masuk":t.jenis==="in"?t.jml:"","Keluar":t.jenis==="out"?t.jml:"","Dicatat oleh":oleh(t.createdBy)}))]);
-    let tin=0,tout=0;const c={};l.forEach(t=>{if(t.jenis==="in")tin+=t.jml;else{tout+=t.jml;c[t.kat]=(c[t.kat]||0)+t.jml}});
-    const r=[{"Keterangan":"Total pemasukan","Jumlah":tin},{"Keterangan":"Total pengeluaran","Jumlah":tout},{"Keterangan":"Laba bersih","Jumlah":tin-tout}];
-    Object.keys(c).sort((x,y)=>c[y]-c[x]).forEach(k=>r.push({"Keterangan":"Pengeluaran: "+k,"Jumlah":c[k]}));
+    const l=kas.filter(t=>t.format==="jasa-v2"&&!t.dihapus&&inr(t)).sort(asc);
+    sheets.push(["Transaksi Jasa",l.map(t=>({
+      "Tanggal":tgl(t.tanggal),"Customer & STT":t.customerSTT||"","Tujuan":t.tujuan||"","No. Inv":t.noInv||"",
+      "Koli":t.koli??"","Kilo":t.kilo??"","Harga Jual":angka(t.hargaJual),
+      "Status Customer":t.statusMasuk||"BELUM LUNAS","Tgl. Terbayar Customer":t.tglTerbayarMasuk?tgl(t.tglTerbayarMasuk):"",
+      "Harga Vendor":angka(t.hargaVendor),"Nama Vendor":t.namaVendor||"",
+      "Status Vendor":t.statusKeluar||"BELUM LUNAS","Tgl. Terbayar Vendor":t.tglTerbayarKeluar?tgl(t.tglTerbayarKeluar):""
+    }))]);
+    let tin=0,tout=0,kilo=0,koli=0,inPaid=0,inUnpaid=0,outPaid=0,outUnpaid=0;
+    l.forEach(t=>{
+      const j=angka(t.hargaJual),v=angka(t.hargaVendor);
+      tin+=j;tout+=v;kilo+=angka(t.kilo);koli+=angka(t.koli);
+      if(t.statusMasuk==="LUNAS")inPaid+=j;else inUnpaid+=j;
+      if(t.statusKeluar==="LUNAS")outPaid+=v;else outUnpaid+=v;
+    });
+    const r=[
+      {"Keterangan":"Total Kilo","Jumlah":kilo},
+      {"Keterangan":"Total Koli","Jumlah":koli},
+      {"Keterangan":"Total Harga Jual","Jumlah":tin},
+      {"Keterangan":"Total Harga Vendor","Jumlah":tout},
+      {"Keterangan":"Laba Penjualan Sebelum Dikurangi Beban Operasional Harian","Jumlah":tin-tout},
+      {"Keterangan":"Pembayaran Customer - Lunas","Jumlah":inPaid},
+      {"Keterangan":"Pembayaran Customer - Belum Lunas","Jumlah":inUnpaid},
+      {"Keterangan":"Total Pembayaran Customer","Jumlah":inPaid+inUnpaid},
+      {"Keterangan":"Pembayaran ke Vendor - Lunas","Jumlah":outPaid},
+      {"Keterangan":"Pembayaran ke Vendor - Belum Lunas","Jumlah":outUnpaid},
+      {"Keterangan":"Total Pembayaran Vendor","Jumlah":outPaid+outUnpaid}
+    ];
     sheets.push(["Ringkasan",r]);
   }
   const fm=$("rkFmt").value;
