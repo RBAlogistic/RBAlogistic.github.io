@@ -649,7 +649,7 @@ $("kMigb").onclick=async()=>{
 let rk=null;
 const wk=t=>t&&t.toDate?t.toDate().toLocaleString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
 const oleh=x=>(x&&x.nama)||"";
-function muatXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("net"));document.head.appendChild(s)})}
+function muatXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";s.onload=()=>window.XLSX?ok():no(new Error("net"));s.onerror=()=>no(new Error("net"));document.head.appendChild(s)})}
 function bukaRekap(j){
   rk=j;$("rkErr").textContent="";
   const d=new Date();
@@ -852,13 +852,59 @@ $("rkGo").onclick=async()=>{
   try{await muatXlsx()}catch(e){$("rkErr").textContent="Tidak bisa memuat pengunduh. Cek koneksi internet.";return}
   try{
     const wb=XLSX.utils.book_new();
+    const cetak=cetakTgl();
+    const navy="14213D",stripe="F3F6FA",line="D7DEE8",white="FFFFFF",textc="243247";
     sheets.forEach(([n,rows])=>{
-      const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"Info":"Tidak ada data pada rentang ini"}]);
-      const ks=Object.keys(rows[0]||{Info:1});
-      ws["!cols"]=ks.map(k=>({wch:Math.min(40,Math.max(k.length,...rows.map(r=>String(r[k]==null?"":r[k]).length))+2)}));
+      const data=rows.length?rows:[{"Info":"Tidak ada data pada rentang ini"}];
+      const ks=Object.keys(data[0]);
+      const judul=({Staff:"REKAP DATA STAFF",Pengiriman:"REKAP PENGIRIMAN", "Transaksi Jasa":"REKAP KEUANGAN - TRANSAKSI JASA",Ringkasan:"REKAP KEUANGAN - RINGKASAN"})[n]||("REKAP "+String(n).toUpperCase());
+      const aoa=[[judul],["Periode: "+(rk==="staff"?"Semua data":tgl(a)+" s.d. "+tgl(z))+"    |    Dicetak: "+cetak],ks,...data.map(r=>ks.map(k=>r[k]??"") )];
+      const ws=XLSX.utils.aoa_to_sheet(aoa),lastCol=ks.length-1,lastRow=data.length+2;
+      ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:lastCol}},{s:{r:1,c:0},e:{r:1,c:lastCol}}];
+      ws["!cols"]=ks.map(k=>({wch:Math.min(38,Math.max(12,k.length+3,...data.map(r=>String(r[k]==null?"":r[k]).length+2)))}));
+      ws["!rows"]=[{hpt:30},{hpt:21},{hpt:28},...data.map(()=>({hpt:22}))];
+      if(data.length)ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:lastRow,c:lastCol}})};
+      ws["!pageSetup"]={orientation:"landscape",fitToWidth:1,fitToHeight:0};
+      ws["!margins"]={left:0.25,right:0.25,top:0.5,bottom:0.5,header:0.2,footer:0.2};
+      for(let R=0;R<=lastRow;R++){
+        for(let C=0;C<=lastCol;C++){
+          const addr=XLSX.utils.encode_cell({r:R,c:C}),cell=ws[addr];
+          if(!cell)continue;
+          if(R===0){
+            cell.s={font:{name:"Arial",sz:16,bold:true,color:{rgb:white}},fill:{patternType:"solid",fgColor:{rgb:navy}},alignment:{vertical:"center",horizontal:"left"},border:{bottom:{style:"medium",color:{rgb:navy}}}};
+          }else if(R===1){
+            cell.s={font:{name:"Arial",sz:9,italic:true,color:{rgb:"5D6B82"}},fill:{patternType:"solid",fgColor:{rgb:"EAF0F6"}},alignment:{vertical:"center",horizontal:"left"}};
+          }else if(R===2){
+            cell.s={font:{name:"Arial",sz:10,bold:true,color:{rgb:white}},fill:{patternType:"solid",fgColor:{rgb:navy}},alignment:{vertical:"center",horizontal:"center",wrapText:true},border:{top:{style:"thin",color:{rgb:navy}},bottom:{style:"medium",color:{rgb:white}},left:{style:"thin",color:{rgb:"52627A"}},right:{style:"thin",color:{rgb:"52627A"}}}};
+          }else{
+            cell.s={font:{name:"Arial",sz:10,color:{rgb:textc}},fill:{patternType:"solid",fgColor:{rgb:(R-3)%2===0?white:stripe}},alignment:{vertical:"center",horizontal:typeof cell.v==="number"?"right":"left",wrapText:true},border:{bottom:{style:"hair",color:{rgb:line}},left:{style:"hair",color:{rgb:line}},right:{style:"hair",color:{rgb:line}}}};
+          }
+        }
+      }
+      ks.forEach((k,C)=>{
+        const label=k.toLowerCase();
+        for(let R=3;R<=lastRow;R++){
+          const cell=ws[XLSX.utils.encode_cell({r:R,c:C})];
+          if(!cell||typeof cell.v!=="number")continue;
+          if(label.includes("harga")||label==="jumlah"||label.includes("pembayaran")||label.includes("laba"))cell.z='"Rp" #,##0;[Red]-"Rp" #,##0';
+          else if(label.includes("kilo"))cell.z="#,##0.##";
+          else if(label.includes("koli"))cell.z="#,##0";
+        }
+      });
+      if(n==="Ringkasan"){
+        for(let R=3;R<=lastRow;R++){
+          const label=String((ws[XLSX.utils.encode_cell({r:R,c:0})]||{}).v||"").toLowerCase();
+          if(label.includes("laba"))for(let C=0;C<=lastCol;C++){
+            const cell=ws[XLSX.utils.encode_cell({r:R,c:C})];
+            if(cell)cell.s={...cell.s,font:{name:"Arial",sz:10,bold:true,color:{rgb:"17365D"}},fill:{patternType:"solid",fgColor:{rgb:"DDEBF7"}},border:{top:{style:"thin",color:{rgb:"7F9DB9"}},bottom:{style:"thin",color:{rgb:"7F9DB9"}}}};
+          }
+        }
+      }
       XLSX.utils.book_append_sheet(wb,ws,n);
     });
-    XLSX.writeFile(wb,fn+".xlsx");$("dRekap").close();
+    wb.Props={Title:fn,Subject:"Rekap RBA Logistic",Author:"RBA Logistic",CreatedDate:new Date()};
+    XLSX.writeFile(wb,fn+".xlsx",{cellStyles:true});
+    $("dRekap").close();
   }catch(e){$("rkErr").textContent="Gagal membuat file: "+e.message}
 };
 
