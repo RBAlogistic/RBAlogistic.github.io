@@ -94,6 +94,58 @@ tr.dl td{opacity:.55;text-decoration:line-through}tr.dl td:last-child{text-decor
 .finance-pay span{display:block;font-size:13px;color:var(--mute)}
 .finance-pay b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.finance-form-grid{grid-template-columns:1fr;gap:12px}.finance-pay{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:1fr}.sum div+div{border-left:0;border-top:1px solid var(--line)}.sum[style*="grid-template-columns:repeat(2"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Premium Corporate refresh ---------- */
+:root{color-scheme:light;--bg:#f2f5f9;--panel:#fff;--ink:#14213d;--mute:#66758d;--line:#dce3ed;--in:#087f70;--out:#b4442f;--acc:#14213d;--accfg:#fff;--hl:#e3ad45;--s0:#66758d;--s1:#c28a2c;--s2:#2863a6;--s3:#087f70;--s4:#b4442f}
+body{background:linear-gradient(180deg,#eaf0f7 0,#f5f7fa 260px);color:var(--ink);font-size:14px}
+.top{max-width:none;margin:0 0 0 228px;padding:16px 30px;background:#fff;border-bottom:1px solid #e0e6ef;min-height:82px}
+.logo{max-width:174px;border-radius:10px;padding:5px 8px;box-shadow:0 2px 8px #14213d12}
+.idn{font-size:13px}
+.rib{position:fixed;left:0;top:0;bottom:0;width:220px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:24px 14px;background:linear-gradient(180deg,#14213d,#0d1930);border:0;border-right:1px solid #263754;box-shadow:8px 0 24px #14213d12}
+.rib::before{content:"RBA LOGISTIC";display:block;color:#f0c36e;font-size:17px;font-weight:700;letter-spacing:1.5px;padding:10px 12px 28px;border-bottom:1px solid #ffffff20;margin-bottom:14px}
+.rib a{padding:12px 14px;border-radius:9px;color:#dbe4f2;font-weight:500;white-space:normal;transition:background .18s,color .18s}
+.rib a:hover{background:#ffffff12;color:#fff}
+.rib a[aria-current="page"]{background:linear-gradient(100deg,#d9a64a,#f1cc7d);color:#17233d;font-weight:700;box-shadow:0 5px 14px #0002}
+main{max-width:1500px;margin:0 0 0 220px;padding:28px 30px 48px}
+h1{font-size:26px;letter-spacing:-.45px;font-weight:700;margin-bottom:5px}
+h2{font-size:17px;font-weight:650}
+.m{color:#718097}
+.box,.tile,.sum,.finance-pay div{border:1px solid #e0e6ef;border-radius:13px;background:#fff;box-shadow:0 5px 18px #14213d0a}
+.box{padding:20px}
+.tiles{gap:14px;margin:20px 0}
+.tile{padding:18px 19px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px #14213d14}
+.tile::after{content:"";position:absolute;right:-22px;top:-28px;width:88px;height:88px;border-radius:50%;background:#e3ad4518}
+.tile b{font-size:31px;color:#14213d}
+.tile span{font-size:13px;color:#718097}
+.go{border-radius:9px;background:linear-gradient(110deg,#14213d,#20385f);box-shadow:0 4px 10px #14213d20;padding:12px 16px}
+.go:hover{filter:brightness(1.12)}
+.sec{border-radius:9px;background:#fff;border-color:#d8e0eb;padding:10px 14px}
+.sec:hover{background:#f4f7fb;border-color:#bdc9d9}
+input,select{border-radius:9px;border-color:#d8e0eb;background:#fff;padding:11px 12px}
+input:focus,select:focus{border-color:#bd913e;box-shadow:0 0 0 3px #e3ad4520;outline:0}
+.card{border:1px solid #e0e6ef;border-left:5px solid var(--c,var(--s0));border-radius:11px;padding:15px 17px;box-shadow:0 3px 12px #14213d08;transition:box-shadow .18s,transform .18s}
+.card:hover{transform:translateY(-1px);box-shadow:0 8px 20px #14213d12}
+.sum{overflow:hidden}
+.sum div{padding:17px 19px}
+.sum b{font-size:23px}
+.finance-pay div{background:#f9fbfd;border-radius:10px;padding:13px}
+.finance-pay b{font-size:18px;margin-top:4px}
+.scroll{border:1px solid #e1e7ef;border-radius:10px}
+table{background:#fff}
+th{background:#f1f4f8;color:#51627b;font-weight:650;white-space:nowrap}
+th,td{padding:11px 10px;border-bottom:1px solid #e8edf3}
+tbody tr:hover td{background:#f8fafc}
+dialog{border:1px solid #dce3ed;border-radius:16px;box-shadow:0 24px 80px #0b173044;padding:22px}
+@media(max-width:820px){
+ .top{margin:0;padding:12px 16px;min-height:0}
+ .rib{position:sticky;top:0;bottom:auto;left:auto;width:auto;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px 10px;gap:5px;border-bottom:3px solid #e3ad45;box-shadow:0 4px 14px #14213d12}
+ .rib::before{display:none}
+ .rib a{flex:none;padding:9px 12px;white-space:nowrap}
+ main{margin:0;padding:22px 16px 38px}
+}
+@media(max-width:520px){.tiles{gap:9px}.tile{padding:13px}.tile b{font-size:25px}.box{padding:15px}.top{gap:10px}.logo{max-width:145px}}
+
 </style>
 </head>
 <body>
@@ -886,9 +938,10 @@ $("rkGo").onclick=async()=>{
         for(let R=3;R<=lastRow;R++){
           const cell=ws[XLSX.utils.encode_cell({r:R,c:C})];
           if(!cell||typeof cell.v!=="number")continue;
-          if(label.includes("harga")||label==="jumlah"||label.includes("pembayaran")||label.includes("laba"))cell.z='"Rp" #,##0;[Red]-"Rp" #,##0';
-          else if(label.includes("kilo"))cell.z="#,##0.##";
-          else if(label.includes("koli"))cell.z="#,##0";
+          const rowLabel=n==="Ringkasan"?String((ws[XLSX.utils.encode_cell({r:R,c:0})]||{}).v||"").toLowerCase():"";
+          const fisikRingkasan=n==="Ringkasan"&&(rowLabel.includes("total kilo")||rowLabel.includes("total koli"));
+          if(label.includes("kilo")||(!fisikRingkasan&&label.includes("koli"))||fisikRingkasan)cell.z=label.includes("koli")||rowLabel.includes("total koli")?"#,##0":"#,##0.##";
+          else if(label.includes("harga")||label.includes("pembayaran")||label.includes("laba")||(label==="jumlah"&&!fisikRingkasan))cell.z='"Rp" #,##0;[Red]-"Rp" #,##0';
         }
       });
       if(n==="Ringkasan"){
